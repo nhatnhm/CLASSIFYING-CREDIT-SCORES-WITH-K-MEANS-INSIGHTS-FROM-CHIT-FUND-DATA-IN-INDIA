@@ -3,13 +3,13 @@ Traditional credit scoring methods focus on factors like **credit history** and 
 
 **Chit Funds**, a popular form of crowdfunding in India, offer a way to evaluate creditworthiness based on **contribution history**, **bidding patterns**, and **participation**. This approach highlights key traits like **financial discipline**, **trustworthiness**, and **creditworthiness**.
 
-This project aims to analyze financial behaviors in Chit Funds and develop a **credit scoring algorithm** tailored to individuals operating outside traditional financial systems.
+This project aims to analyze financial behaviors in Chit Funds and group **7,990 tickets** by repayment behavior with K-Means. A ticket is one share in one chit group, and one person can hold several tickets. The result is an **exploratory segmentation**, not a credit score.
 
 The Python code used for loading data, cleaning data, performing exploratory data analysis, and data modeling can be found [here](https://github.com/nhatnhm/CLASSIFYING-CREDIT-SCORES-WITH-K-MEANS-INSIGHTS-FROM-CHIT-FUND-DATA-IN-INDIA/blob/main/Src_code_Credit_Chit_Fund.ipynb)
 # Data Structure & Initial Checks
 **Data Source**: The Chit Fund data is provided by **Harvard Dataverse** ([link](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GWOTGE)).
 
-The dataset consists of **Primary** and **Secondary data** collected from chit-fund companies in India for the **Credit Scoring Project**, dated **2012-12-01**.
+The dataset consists of **Primary** and **Secondary data** collected from chit-fund companies in India for the **Credit Scoring Project**. The description file is dated **2012-12-01**, and the auctions in the data run from **1996 to 2009**.
 
 Although the dataset contains **5 tables**, only **3 tables** were selected for analysis due to the specific requirements of the project:
 
@@ -17,20 +17,20 @@ Although the dataset contains **5 tables**, only **3 tables** were selected for 
 -   **cf1_delhi_surety**
 -   **cf1_delhi_transaction_data**
 
-These tables collectively contain **35,920 records**.
+These tables contain **8,130** collateral rows, **19,800** surety rows, and **294,900** transaction rows, covering **7,990 tickets** in **229 chit groups**.
 
 The **detailed description** of each column in the dataset can be found [here](Data/data_collection&description.pdf)
 # Theoretical base
 ## Overview of Chit Funds
 **Chit Funds mechanism**
-- **Chit funds** operate with a defined start date and a duration that typically corresponds to the number of participants. Members contribute regular installments into a common pool. Each month, a unique **reverse auction** is conducted, where participants compete for a lump sum called the **"Prize Money."** The winner is the member who agrees to forgo the largest portion of their future contributions in exchange for the immediate payout.
+- **Chit funds** operate with a defined start date and a duration that typically corresponds to the number of participants. Members contribute regular installments into a common pool. Each month, a unique **reverse auction** is conducted, where participants compete for a lump sum called the **"Prize Money."** The winner is the member who accepts the largest discount on the chit value in exchange for the immediate payout.
 - The remaining pool, after deducting a small management fee, is distributed as a **dividend** among all members. This process repeats monthly, ensuring each member has an opportunity to access a larger upfront amount during the chit's duration. Essentially, chit funds provide a way to **borrow against your future savings** while also earning returns on the pooled contributions.
 
 ![Chit Processl](Image/chit-process.png)
 
 **Key roles in a Chit fund**
 1.  **The Winning Bidder**
-    -   The member who submits the **lowest reverse bid** during the auction receives the lump sum **"Prize Money."**
+    -   The member who accepts the **largest discount** during the auction receives the lump sum **"Prize Money."**
     -   This acts as a **short-term loan** from the pooled contributions.
 2.  **The Members**    
     -   All members contribute monthly installments, including the borrower.
@@ -55,7 +55,7 @@ The **silhouette score** evaluates how well a clustering algorithm (like K-Means
 The silhouette score (S) is computed as:  
 S= (b-a) / max(a,b)
 
--   SSS ranges from **-1** to **1**:
+-   S ranges from **-1** to **1**:
     -   **Close to 1**: The point is well-clustered (low a, high b).
     -   **Close to 0**: The point is near the decision boundary between clusters.
     -   **Negative**: The point may be assigned to the wrong cluster.
@@ -75,7 +75,7 @@ The process works as follows:
 -   The algorithm places **centroids** (imaginary cluster centers) in the data space.
 -   Each data point is assigned to the **nearest centroid**, forming clusters.
 -   The centroids are updated iteratively based on the average position of the points in their cluster.
--   This process repeats until the overall distance within clusters is minimized, achieving **optimal cluster formation**.
+-   This process repeats until the clusters stop changing. The result depends on the starting centroids and is not always the best possible one.
 
 ![k-means](https://miro.medium.com/v2/resize:fit:1400/1*mXTPUBES3r_pcMwoTYizWQ.jpeg)
 **Strengths of K-Means**
@@ -114,26 +114,26 @@ The process works as follows:
 
 # Exploratory Data Analysis
 **Age distribution in the dataset**
-- The dataset reveals a **broad age distribution** among chit fund participants in India, ranging from **14 to 86 years**. As shown in the chart, the **25 to 54 age group constitutes the majority**, with a **steady increase in participation** within this demographic
-- This trend reflects **substantial financial needs** during these years, such as **purchasing homes, acquiring vehicles**, and addressing other major expenses. However, participation **gradually declines beyond age 54**, indicating that as individuals grow older, their **demand for loans and financial savings tends to decrease**
+- The dataset reveals a **broad age distribution** among chit fund participants in India, ranging from **15 to 86 years**. As shown in the chart, the **25 to 54 age group constitutes the majority** (about 74% of the tickets with a recorded age), and the **35 to 44 group is the largest**
+- One possible reason is **substantial financial needs** during these years, such as **purchasing homes or vehicles**. Participation **gradually declines beyond age 54**. The data does not measure the reasons
 
 ![Age Distributionl](Image/age_distribution.png)
 
 **Which Group Age tends to have higher chit value?**
-- Based on the observed age groups, the **average chit value** was calculated for each group's participation. The results indicate that the **middle-aged group (45–74 years)** tends to participate in chit funds with **higher chit values** compared to the **younger group (14–44 years)**. This trend is reasonable, as middle-aged individuals typically have had **more time to accumulate assets**, **higher incomes** to afford larger installments, and **greater financial needs**, such as purchasing a house or car
-- In contrast, the **senior age group (75–86 years)** tends to engage in chit funds with **lower chit values**. This is likely due to the **smaller number of participants** in this age group and their **reduced financial needs**
+- Based on the observed age groups, the **average chit value** was calculated for each group's participation. The results indicate that the **middle-aged group (45–74 years)** tends to participate in chit funds with **higher chit values** compared to the **younger group (15–44 years)**. The difference is small: the median chit value is 50,000 to 60,000 rupees in every age group. Possible reasons are **higher incomes** and **greater financial needs**, but they are not tested here
+- In contrast, the **senior age group (75–86 years)** tends to engage in chit funds with **lower chit values**. This group has fewer than 100 tickets, so the result is uncertain
 
 ![Chit Valuel](Image/mean_chit_value_by_age_group.png)
 
 **Which age group is more likely to make early payments, and conversely?** 
-- The early payment rates and late payment rates for each age group were also examined. From the two charts below, it is evident that as age increases, the **late payment rate decreases**, while the **early payment rate increases**. This trend suggests that older members are **less likely to make late payments** and **more likely to make early payments**.
-- One possible explanation for this trend is that as members age, they are more likely to achieve **financial stability**, possibly due to **career success** leading to **higher and more stable incomes**. Additionally, older members may have **accumulated more financial experience** and are generally more conscientious about managing their finances responsibly.
+- The early payment rates and late payment rates for each age group were also examined. From the two charts below, it is evident that as age increases, the **late payment rate decreases**, while the **early payment rate increases**. This trend suggests that older members are **less likely to make late payments** and **more likely to make early payments**. The relationship is weak (rank correlation of about 0.1)
+- One possible explanation is that older members have **more stable incomes** and **more financial experience**. The data cannot confirm this, because income is missing for about 30% of the rows.
 
 ![Early Payment](Image/mean_ratio_early_payment_by_age_group.png)
 ![LatePayment](Image/mean_ratio_late_payment_by_age_group.png)
 
 **Number of Chit Fund by Year**
-- The **number of established chit funds** demonstrated an annual increasing trend, **peaking in 2001**. Subsequently, it stabilized at **80% of the peak level**. However, by **2007**, the number of newly established chit funds had declined to **nearly 90% of the 2001 level** and dropped by **approximately 70% compared to the previous year**. This decline can be attributed to the **global economic crisis**, which caused **financial hardships**, reducing people's willingness to establish new chit funds.
+- The **number of established chit funds** generally increased and **peaked in 2001** with 29 new groups. From 2002 to 2005 it stayed at about **80% of the peak level** (22 to 24 groups per year). It then fell to **16** in 2006 and **3** in **2007**, which is **81% less than the previous year** and **90% less than 2001**. All 3 groups of 2007 started on March 31, so the low number may come from how the data was selected. The data does not show the reason for the decline.
 
 ![Number of Chit Fund](Image/Number_of_Chit_Fund_by_Year.png)
 # Data Modeling
@@ -172,12 +172,12 @@ This code calculates the distortion (loss) to find the optimal number of cluster
 >         # Append the loss to the list
 >         losses.append(loss)
 
-- Selecting the number of clusters at the **elbow point** allows the algorithm to balance capturing the **general clustering structure** while avoiding **overfitting**. In the figure provided, the primary elbow point is observed at **k=3**, indicating that increasing the number of clusters beyond **k=3** yields only marginal improvements in the distortion function.
+- Selecting the number of clusters at the **elbow point** allows the algorithm to balance capturing the **general clustering structure** while avoiding **overfitting**. In the figure provided, there is no clear elbow at **k=3**: going from 3 to 4 clusters reduces the distortion more than going from 2 to 3. The elbow method alone does not point to one clear number of clusters.
 
 ![Elbow ](Image/elbow_method_distortion.png)
 
 ### Silhouette method
-This code loops through the number of clusters iii from 2 to 7 and performs the following steps for each cluster count:
+This code loops through the number of clusters i from 2 to 7 and performs the following steps for each cluster count:
 
 1.  **Create KMeans instance** with the specified number of clusters, initialized using the 'k-means++' method, set to run 10 initializations (`n_init=10`), with a maximum of 100 iterations (`max_iter=100`), and a fixed random seed (`random_state=42`).
 2.  **Determine subplot position**: It calculates the subplot position using `divmod(i, 2)` to arrange subplots in a 2-column layout.
@@ -200,25 +200,26 @@ This code loops through the number of clusters iii from 2 to 7 and performs the 
 >         visualizer = SilhouetteVisualizer(km, colors='yellowbrick', ax=ax[q-1][mod])
 >         visualizer.fit(df_scale)
 
-The **Silhouette analysis** shown in the graphs above is used to determine the **optimal value for n_clusters**.
+The **Silhouette analysis** shown in the graphs above is used to compare values of **n_clusters**.
 
--   Values of **4, 5, 6, and 7** for n_clustersare considered **suboptimal** for the given data due to clusters with **silhouette scores below the average** and significant **variations in the sizes of the silhouette cells**.
--   Values of **2 and 3** for n_clusters​ appear to be **optimal**, as each cluster's silhouette score **exceeds the average**, and the size variations are **consistent**. Additionally, the **uniform thickness of the silhouette charts** supports decision-making. For n_clusters ​= 3, the **thickness of the silhouette cells** is more even compared to n_clusters = 2, where one cluster's thickness is noticeably larger than the other's. Therefore, the **optimal number of clusters** is selected to be **3**.
+-   The **average silhouette score** keeps increasing, from **0.37** (n_clusters = 2) to **0.39** (n_clusters = 3) and **0.46** (n_clusters = 7), so it does not single out one value.
+-   For n_clusters = 3, the **thickness of the silhouette cells** is more even compared to n_clusters = 2, where one cluster's thickness is noticeably larger than the other's. The thickness shows the size of a cluster, not its quality.
+-   This project uses **3 clusters**. This is a choice, not a result that the two methods prove.
 
 ![Silhouette](Image/silhouette_analysis.png)
 ## Results Visualization
 **Compare the tabular overview of the average values between the three clusters**
-- After the model categorizes the data into three groups, a statistical analysis of all columns in tabular format will be performed as follows. In general, it is evident that **cluster 1** exhibits superior average financial metrics compared to **clusters 0 and 2**. For instance, the average **std_inst_paid** is notably lower in **cluster 1** than in the other two clusters, and the **prized_amt/chit_value ratio** is also higher. Regarding financial behavior, **cluster 1** demonstrates a higher average early payment rate and lower average **default rate (ratio_default)** and **3-month default rate (ratio_default_90)** compared to the other two groups
+- After the model categorizes the data into three groups, a statistical analysis of all columns in tabular format will be performed as follows. In general, **cluster 1** has slightly better averages than **cluster 0**, and both are clearly better than **cluster 2**. For instance, the average **std_inst_paid** is notably lower in **cluster 1** than in the other two clusters, and the **prized_amt/chit_value ratio** is also higher. Regarding financial behavior, **cluster 1** demonstrates a higher average early payment rate and lower average **default rate (ratio_default)** and **3-month default rate (ratio_default_90)** compared to the other two groups. These default rates are the average share of auction rounds that the company flagged as default for each ticket. They are not the share of people who defaulted
 
 ![Table compare](Image/compare_the_average_values_across_three_clusters.png)
 
 **Compare n_surety and n_collateral by cluster**
-- The chart illustrates the distribution of collateral and surety. Collateral amounts are predominantly associated with members of cluster 0, while the surety amounts are relatively evenly distributed between members of cluster 1 and cluster 2.
+- The chart illustrates the distribution of collateral and surety. Collateral is almost only in cluster 0, because the number of collateral items is one of the four inputs of the model. Sureties are concentrated in **cluster 2**: 8,157 sureties (3.3 per ticket), against 4,258 (1.1 per ticket) in cluster 1.
 
 ![Surety vs Collateral](Image/countplot.png)
 
 **Compare values by cluster using box plot**
-- Box plot charts are used to compare the dispersion of financial transaction indicators, grouped by cluster values. As observed in the comparison table above, members of **cluster 1** demonstrate better financial indicators, particularly in the **prized_amt/chit_value_ column**. Meanwhile, other indicators exhibit relatively minor differences across the clusters.
+- Box plot charts are used to compare the dispersion of financial transaction indicators, grouped by cluster values. As observed in the comparison table above, tickets in **cluster 1** have higher values in the **prized_amt/chit_value** column. This ratio mostly shows **when** a ticket won the auction: late winners accept a smaller discount. Meanwhile, other indicators exhibit relatively minor differences across the clusters.
 
  ![Box plot](Image/boxplot.png)
  
@@ -231,24 +232,24 @@ The **Silhouette analysis** shown in the graphs above is used to determine the *
 # Conclusion
 **Conclusion of the 3 clusters based on their characteristics**:
 
-1.  **Cluster 0: "Good" Credit Score**
+1.  **Cluster 0: Tickets with collateral** (1,789 tickets)
     
     -   Average chit value: ~134,807
     -   Ratio of prized_amt to chit_value: ~86%
-    -   Average std_diff_inst: ~1,959
-    -   Ratio of late payments: ~14%
-    -   Ratio of defaults: ~2.6% (90-day defaults: ~1.5%)
+    -   Average std_diff_inst: ~1,960
+    -   Ratio of late payments: ~15% of rounds
+    -   Ratio of defaults: ~2.7% of rounds (90-day flag: ~1.6%)
     
-2.  **Cluster 1: "Very Good" Credit Score**  
-    -   Average chit value: ~94,087
-    -   Ratio of prized_amt to chit_value: ~91%
-    -   Average std_diff_inst: ~1,107
-    -   Ratio of late payments: ~13%
-    -   Ratio of defaults: ~2.3% (90-day defaults: ~1.4%)
+2.  **Cluster 1: Late winners, few defaults** (3,732 tickets)  
+    -   Average chit value: ~94,088
+    -   Ratio of prized_amt to chit_value: ~92%
+    -   Average std_diff_inst: ~1,108
+    -   Ratio of late payments: ~14% of rounds
+    -   Ratio of defaults: ~2.4% of rounds (90-day flag: ~1.4%)
     
-3.  **Cluster 2: "Fair" Credit Score**
-    -   Average chit value: ~99,086
+3.  **Cluster 2: Early winners, more defaults** (2,469 tickets)
+    -   Average chit value: ~99,087
     -   Ratio of prized_amt to chit_value: ~74%
-    -   Average std_diff_inst: ~2,599
-    -   Ratio of late payments: ~22%
-    -   Ratio of defaults: ~6.3% (90-day defaults: ~4.3%)
+    -   Average std_diff_inst: ~2,600
+    -   Ratio of late payments: ~22% of rounds
+    -   Ratio of defaults: ~6.4% of rounds (90-day flag: ~4.4%)
