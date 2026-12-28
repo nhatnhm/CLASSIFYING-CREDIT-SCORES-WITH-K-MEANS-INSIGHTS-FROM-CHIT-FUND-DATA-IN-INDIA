@@ -1,11 +1,9 @@
 # Background And Overview
-Traditional credit scoring methods focus on factors like **credit history** and **debt-to-income ratio**, but these may not accurately assess individuals without formal credit records.
+**Chit funds** are a popular form of group savings and lending in India. Every member pays regular installments into a common pool, and in each round one member receives the pool, usually through an auction. A member who receives the money early still has to pay until the last round, so **payment behavior** matters to the company that runs the fund.
 
-**Chit Funds**, a popular form of crowdfunding in India, offer a way to evaluate creditworthiness based on **contribution history**, **bidding patterns**, and **participation**. This approach highlights key traits like **financial discipline**, **trustworthiness**, and **creditworthiness**.
+This project studies how payment behavior differs between chit fund tickets. It uses K-Means to sort **7,990 tickets** into three groups, based on **payment history**, **auction results** and **collateral**, and then compares late payments and defaults between the groups. The default flags were not used to form the groups. A ticket is one share in one chit group, and one person can hold several tickets.
 
-This project aims to analyze financial behaviors in Chit Funds and group **7,990 tickets** by repayment behavior with K-Means. A ticket is one share in one chit group, and one person can hold several tickets. The result is an **exploratory segmentation**, not a credit score.
-
-The Python code used for loading data, cleaning data, performing exploratory data analysis, and data modeling can be found [here](https://github.com/nhatnhm/CLASSIFYING-CREDIT-SCORES-WITH-K-MEANS-INSIGHTS-FROM-CHIT-FUND-DATA-IN-INDIA/blob/main/Src_code_Credit_Chit_Fund.ipynb)
+The Python code used for loading data, cleaning data, performing exploratory data analysis, and data modeling can be found [here](https://github.com/nhatnhm/Segmenting-Payment-Behavior-with-K-Means-Insights-from-Chit-Fund-Data-in-India/blob/main/Src_code_Chit_Fund.ipynb)
 # Data Structure & Initial Checks
 **Data Source**: The Chit Fund data is provided by **Harvard Dataverse** ([link](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GWOTGE)).
 
